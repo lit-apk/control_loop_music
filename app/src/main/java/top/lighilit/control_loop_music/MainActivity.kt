@@ -91,8 +91,19 @@ class MainActivity : Activity()
         }
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK != uiMode) {
+            uiMode = newConfig.uiMode
+            recreate()
+        }
+    }
+
+    private var uiMode = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        uiMode = resources.configuration.uiMode
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         createNotificationChannel()
         mediaSession = MediaSession(this, "ControlLoopMusic").apply {
@@ -493,8 +504,9 @@ class MainActivity : Activity()
 
     private fun makeRaisedBackground(): GradientDrawable {
         return GradientDrawable().apply {
-            setColor(Color.rgb(243, 245, 248))
-            setStroke(dp(1), Color.rgb(111, 119, 130))
+            val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            setColor(if (isDark) Color.rgb(45, 48, 56) else Color.rgb(243, 245, 248))
+            setStroke(dp(1), if (isDark) Color.rgb(90, 90, 95) else Color.rgb(111, 119, 130))
             cornerRadius = dp(3).toFloat()
         }
     }

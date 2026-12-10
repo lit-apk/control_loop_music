@@ -2,6 +2,7 @@
 package top.lighilit.control_loop_music
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -32,6 +33,9 @@ class LoopRangeView @JvmOverloads constructor(
     private var waveform = FloatArray(0)
     private var dragging = DRAG_NONE
     private var listener: Listener? = null
+
+    private val isDarkTheme: Boolean
+        get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
     init {
         minimumHeight = dp(72f).roundToInt()
@@ -88,35 +92,35 @@ class LoopRangeView @JvmOverloads constructor(
         val centerY = trackTop + trackHeight / 2f
 
         paint.style = Paint.Style.FILL
-        paint.color = Color.rgb(238, 241, 245)
+        paint.color = if (isDarkTheme) Color.rgb(40, 44, 52) else Color.rgb(238, 241, 245)
         rect.set(left, trackTop, right, trackTop + trackHeight)
         canvas.drawRoundRect(rect, dp(5f), dp(5f), paint)
         drawWaveform(canvas, left, right, centerY, trackHeight)
 
         val startX = msToX(startMs, left, right)
         val endX = msToX(endMs, left, right)
-        paint.color = Color.argb(56, 47, 128, 237)
+        paint.color = if (isDarkTheme) Color.argb(56, 100, 160, 255) else Color.argb(56, 47, 128, 237)
         rect.set(startX, trackTop, endX, trackTop + trackHeight)
         canvas.drawRoundRect(rect, dp(5f), dp(5f), paint)
 
         paint.style = Paint.Style.FILL
-        paint.color = Color.WHITE
+        paint.color = if (isDarkTheme) Color.rgb(30, 30, 30) else Color.WHITE
         canvas.drawCircle(startX, centerY, dp(10f), paint)
         canvas.drawCircle(endX, centerY, dp(10f), paint)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = dp(2f)
-        paint.color = Color.rgb(29, 79, 145)
+        paint.color = if (isDarkTheme) Color.rgb(120, 170, 255) else Color.rgb(29, 79, 145)
         canvas.drawCircle(startX, centerY, dp(10f), paint)
         canvas.drawCircle(endX, centerY, dp(10f), paint)
 
         val positionX = msToX(positionMs, left, right)
-        paint.color = Color.rgb(214, 40, 40)
+        paint.color = if (isDarkTheme) Color.rgb(255, 80, 80) else Color.rgb(214, 40, 40)
         paint.strokeWidth = dp(3f)
         canvas.drawLine(positionX, trackTop - dp(2f), positionX, trackTop + trackHeight + dp(2f), paint)
 
         paint.style = Paint.Style.FILL
         paint.textSize = dp(12f)
-        paint.color = Color.rgb(31, 41, 55)
+        paint.color = if (isDarkTheme) Color.rgb(220, 220, 220) else Color.rgb(31, 41, 55)
         drawCenteredText(canvas, "%.2fs".format(startMs / 1000f), startX, dp(15f))
         drawCenteredText(canvas, "%.2fs".format(endMs / 1000f), endX, dp(15f))
     }
@@ -149,13 +153,13 @@ class LoopRangeView @JvmOverloads constructor(
         if (waveform.isEmpty()) {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 1f
-            paint.color = Color.rgb(212, 216, 223)
+            paint.color = if (isDarkTheme) Color.rgb(55, 60, 68) else Color.rgb(212, 216, 223)
             canvas.drawLine(left, centerY, right, centerY, paint)
             return
         }
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1f
-        paint.color = Color.rgb(107, 114, 128)
+        paint.color = if (isDarkTheme) Color.rgb(90, 98, 110) else Color.rgb(107, 114, 128)
         val halfHeight = max(1f, trackHeight / 2f - dp(3f))
         val barWidth = max(1, (right - left).roundToInt())
         for (offset in 0 until barWidth) {
